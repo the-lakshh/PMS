@@ -1,0 +1,76 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h1 class="h2 fw-bold">{% if medicine %}Edit{% else %}Add{% endif %} Medicine</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('view_medicines') }}">Inventory</a></li>
+                <li class="breadcrumb-item active">{% if medicine %}Edit{% else %}Add{% endif %}</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="card border-0 table-glass p-4">
+        <form
+            action="{% if medicine %}{{ url_for('edit_medicine', id=medicine.id) }}{% else %}{{ url_for('add_medicine') }}{% endif %}"
+            method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Medicine Name</label>
+                    <input type="text" name="name" class="form-control" required
+                        value="{{ medicine.name if medicine else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    <input type="text" name="category" class="form-control"
+                        value="{{ medicine.category if medicine else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Manufacturer</label>
+                    <input type="text" name="manufacturer" class="form-control"
+                        value="{{ medicine.manufacturer if medicine else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Expiry Date</label>
+                    <input type="date" name="expiry_date" class="form-control" required
+                        value="{{ medicine.expiry_date if medicine else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Purchase Price</label>
+                    <input type="number" step="0.01" name="purchase_price" class="form-control" required
+                        value="{{ medicine.purchase_price if medicine else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">MRP</label>
+                    <input type="number" step="0.01" name="mrp" class="form-control" required
+                        value="{{ medicine.mrp if medicine else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Selling Price</label>
+                    <input type="number" step="0.01" name="selling_price" class="form-control" required
+                        value="{{ medicine.selling_price if medicine else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" name="quantity" class="form-control" required
+                        value="{{ medicine.quantity if medicine else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Low Stock Alert Level</label>
+                    <input type="number" name="low_stock_threshold" class="form-control"
+                        value="{{ medicine.low_stock_threshold if medicine else '10' }}">
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">
+                        {% if medicine %}Update Medicine{% else %}Save Medicine{% endif %}
+                    </button>
+                    <a href="{{ url_for('view_medicines') }}"
+                        class="btn btn-outline-secondary px-4 py-2 ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

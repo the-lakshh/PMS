@@ -1,0 +1,264 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold">New Bill</h1>
+        <div class="text-muted">Bill Date: {{ today_date }}</div>
+    </div>
+
+    <form id="billForm" action="{{ url_for('generate_bill') }}" method="POST">
+        <div class="row g-4">
+            <!-- Left Column: Customer & Staff Details -->
+            <div class="col-md-5">
+                <div class="card border-0 table-glass p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Customer & Staff Details</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Customer Mobile <span class="text-danger">*</span></label>
+                        <input type="text" id="customerMobile" name="customer_mobile" class="form-control"
+                            placeholder="10-digit mobile number" required pattern="[0-9]{10}"
+                            title="Please enter exactly 10 digits">
+                        <div class="form-text">Required for bill generation.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Customer Name (Optional)</label>
+                        <input type="text" id="customerName" name="customer_name" class="form-control"
+                            placeholder="Enter Name">
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Employee ID <span class="text-danger">*</span></label>
+                            <select id="employeeId" name="employee_id" class="form-select" required>
+                                <option value="">Select ID</option>
+                                {% for emp in employees %}
+                                <option value="{{ emp.id }}">{{ emp.id }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Payment Mode</label>
+                            <select id="paymentMode" name="payment_mode" class="form-select">
+                                <option value="Cash">Cash</option>
+                                <option value="UPI">UPI / GPay</option>
+                                <option value="Card">Credit/Debit Card</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="fw-bold mb-3">Add Medicines</h5>
+                    <div class="mb-3">
+                        <input type="text" id="medicineSearch" class="form-control"
+                            placeholder="Search medicine name...">
+                    </div>
+                    <div id="searchResults" class="list-group" style="max-height: 250px; overflow-y: auto;">
+                        <p class="text-muted text-center py-3">Type to search medicines</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Billing Cart -->
+            <div class="col-md-7">
+                <div class="card border-0 table-glass p-4 h-100">
+                    <h5 class="fw-bold mb-3">Cart / Bill Details</h5>
+                    <div class="table-responsive" style="min-height: 300px;">
+                        <table class="table align-middle" id="cartTable">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>MRP</th>
+                                    <th style="width: 80px;">Disc%</th>
+                                    <th style="width: 80px;">Qty</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartBody">
+                                <!-- Items will be added here -->
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-5">No items in cart</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-end text-uppercase small">Grand Total:</th>
+                                    <th class="fs-4 text-primary" id="grandTotal">₹0.00</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <input type="hidden" name="cart_data" id="cartData">
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold mt-auto" id="generateBillBtn"
+                        disabled>
+                        <i class="bi bi-receipt-cutoff me-2"></i> Confirm & Generate Bill
+                    </button>
+                    <p class="text-center small text-muted mt-2 mb-0">Stock will be updated automatically on generation.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    const searchInput = document.getElementById('medicineSearch');
+    const searchResults = document.getElementById('searchResults');
+    const cartBody = document.getElementById('cartBody');
+    const grandTotalElement = document.getElementById('grandTotal');
+    const cartDataInput = document.getElementById('cartData');
+    const generateBillBtn = document.getElementById('generateBillBtn');
+
+    let cart = [];
+
+    searchInput.addEventListener('input', async (e) => {
+        const query = e.target.value;
+        if (query.length < 2) {
+            searchResults.innerHTML = '<p class="text-muted text-center py-3">Type to search medicines</p>';
+            return;
+        }
+
+        const response = await fetch(`/api/search_medicines?q=${query}`);
+        const medicines = await response.json();
+
+        if (medicines.length === 0) {
+            searchResults.innerHTML = '<p class="text-muted text-center py-3">No medicines found</p>';
+            return;
+        }
+
+        searchResults.innerHTML = medicines.map(med => `
+            <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" 
+                onclick="addToCart(${med.id}, '${med.name}', ${med.mrp || med.selling_price}, ${med.quantity}, ${med.purchase_price})">
+                <div>
+                    <strong>${med.name}</strong><br>
+                    <small class="text-muted">Stock: ${med.quantity} | MRP: ₹${(med.mrp || med.selling_price).toFixed(2)}</small>
+                </div>
+                <i class="bi bi-plus-circle text-primary"></i>
+            </button>
+        `).join('');
+    });
+
+    function addToCart(id, name, mrp, stock, purchase) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            if (existing.qty < stock) {
+                existing.qty++;
+            } else {
+                alert('Exceeds available stock!');
+            }
+        } else {
+            if (stock > 0) {
+                cart.push({ id, name, mrp, purchase, qty: 1, maxStock: stock, discount: 0 });
+            } else {
+                alert('Medicine out of stock!');
+            }
+        }
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+    }
+
+    function updateQty(id, newQty) {
+        const item = cart.find(item => item.id === id);
+        if (item) {
+            if (newQty > item.maxStock) {
+                alert('Exceeds available stock!');
+                item.qty = item.maxStock;
+            } else if (newQty < 1) {
+                removeFromCart(id);
+            } else {
+                item.qty = parseInt(newQty);
+            }
+        }
+        renderCart();
+    }
+
+    function updateDiscount(id, newDisc) {
+        const item = cart.find(item => item.id === id);
+        if (item) {
+            item.discount = parseFloat(newDisc) || 0;
+            if (item.discount < 0) item.discount = 0;
+            if (item.discount > 100) item.discount = 100;
+        }
+        renderCart();
+    }
+
+    function renderCart() {
+        if (cart.length === 0) {
+            cartBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-5">No items in cart</td></tr>';
+            grandTotalElement.innerText = '₹0.00';
+            generateBillBtn.disabled = true;
+            return;
+        }
+
+        let total = 0;
+        cartBody.innerHTML = cart.map(item => {
+            const salePrice = item.mrp * (1 - item.discount / 100);
+            const rowTotal = salePrice * item.qty;
+            total += rowTotal;
+            return `
+                <tr>
+                    <td>
+                        <div class="fw-bold">${item.name}</div>
+                        <small class="text-muted">ID: #${item.id}</small>
+                    </td>
+                    <td>₹${item.mrp.toFixed(2)}</td>
+                    <td>
+                        <input type="number" class="form-control form-control-sm" value="${item.discount}" 
+                            onchange="updateDiscount(${item.id}, this.value)" min="0" max="100">
+                    </td>
+                    <td>
+                        <input type="number" class="form-control form-control-sm" value="${item.qty}" 
+                            onchange="updateQty(${item.id}, this.value)" min="1" max="${item.maxStock}">
+                    </td>
+                    <td class="fw-bold">₹${rowTotal.toFixed(2)}</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeFromCart(${item.id})">
+                            <i class="bi bi-trash-fill"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        grandTotalElement.innerText = `₹${total.toFixed(2)}`;
+
+        const exportData = cart.map(item => ({
+            id: item.id,
+            name: item.name,
+            mrp: item.mrp,
+            purchase: item.purchase,
+            qty: item.qty,
+            discount: item.discount,
+            sale_price: item.mrp * (1 - item.discount / 100),
+            profit: (item.mrp * (1 - item.discount / 100) - item.purchase) * item.qty
+        }));
+
+        cartDataInput.value = JSON.stringify(exportData);
+        generateBillBtn.disabled = false;
+    }
+
+    document.getElementById('billForm').onsubmit = function (e) {
+        if (cart.length === 0) {
+            alert('Cart is empty!');
+            return false;
+        }
+
+        const mobile = document.getElementById('customerMobile').value;
+        if (!/^[0-9]{10}$/.test(mobile)) {
+            alert('Please enter a valid 10-digit mobile number.');
+            return false;
+        }
+
+        return true;
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'layout.html' %}
+
+{% block login_content %}
+<div class="login-split-container animate-fade-in">
+    <!-- 40% Left: Cinematic Brand Info -->
+    <div class="login-side-pane d-none d-lg-flex">
+        <div class="login-side-overlay"></div>
+        <div class="login-side-content text-white">
+            <div class="mb-3">
+                <i class="bi bi-capsule-pill fs-2 text-primary"></i>
+            </div>
+            <h1 class="display-5 fw-bold">Pharmaxion</h1>
+            <p class="lead opacity-75 small">Precision in Pharmacy Management</p>
+            <div class="mt-auto">
+                <div class="d-flex align-items-center mb-2 small">
+                    <i class="bi bi-shield-check me-2"></i>
+                    <span>Secure & Complete System</span>
+                </div>
+                <div class="d-flex align-items-center mb-2 small">
+                    <i class="bi bi-lightning-charge me-2"></i>
+                    <span>Real-time Analytics & Billing</span>
+                </div>
+                <div class="d-flex align-items-center mb-0 small">
+                    <i class="bi bi-cloud-check me-2"></i>
+                    <span>Cloud-Sync Enabled</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 60% Right: Login Form -->
+    <div class="login-form-pane">
+        <div class="login-form-card">
+            <div class="text-center mb-3 d-lg-none">
+                <i class="bi bi-capsule-pill text-primary" style="font-size: 2.5rem;"></i>
+                <h2 class="fw-bold mt-1 text-dark h4">Pharmaxion</h2>
+            </div>
+
+            <div class="mb-3">
+                <h2 class="fw-bold text-dark h3 mb-1">System Login</h2>
+                <p class="text-muted small">Enter credentials to access the portal.</p>
+            </div>
+
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label fw-bold small">Username</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-person text-muted"></i></span>
+                        <input type="text" class="form-control bg-light border-0 py-2" id="username" name="username"
+                            placeholder="Username" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-bold small">Password</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-lock text-muted"></i></span>
+                        <input type="password" class="form-control bg-light border-0 py-2" id="password" name="password"
+                            placeholder="Password" required>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                        <label class="form-check-label extra-small text-muted" for="rememberMe">Remember machine</label>
+                    </div>
+                    <a href="#" class="extra-small text-primary text-decoration-none">Forgot access?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm btn-sm">
+                    Access Portal <i class="bi bi-arrow-right-short ms-1 fs-6"></i>
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top text-center">
+                <p class="text-muted extra-small mb-1">Authorized Access Only. Powered by Pharmaxion Cloud.</p>
+                <!-- div class="badge bg-light text-dark px-2 py-1 extra-small">Demo: admin / admin123</div-->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .extra-small {
+        font-size: 0.75rem;
+    }
+
+    .login-split-container {
+        display: flex;
+        height: 100vh;
+        width: 100vw;
+        background-color: #fff;
+        overflow: hidden;
+    }
+
+    .login-side-pane {
+        flex: 0 0 40%;
+        position: relative;
+        height: 100vh;
+        background: url('{{ url_for("static", filename="login_side.webp") }}') no-repeat center center;
+        background-size: cover;
+        background-image: linear-gradient(135deg, #0d6efd 0%, #0a4da0 100%);
+        padding: 2.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .login-side-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(180deg, rgba(13, 110, 253, 0.4) 0%, rgba(10, 20, 40, 0.8) 100%);
+    }
+
+    .login-side-content {
+        position: relative;
+        z-index: 10;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .login-form-pane {
+        flex: 0 0 60%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background-color: #f8f9fa;
+        overflow: hidden;
+    }
+
+    .login-form-card {
+        width: 100%;
+        max-width: 380px;
+    }
+
+    @media (max-width: 991.98px) {
+        .login-split-container {
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .login-side-pane {
+            display: none;
+        }
+
+        .login-form-pane {
+            width: 100%;
+            flex: 0 0 100%;
+            height: 100vh;
+            background: #fff;
+            padding: 1.5rem;
+        }
+    }
+
+    .form-control:focus {
+        box-shadow: none;
+        background-color: #eef2f7 !important;
+    }
+</style>
+{% endblock %}

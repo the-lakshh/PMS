@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold">Medicine Inventory</h1>
+        <a href="{{ url_for('add_medicine') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i> Add Medicine
+        </a>
+    </div>
+
+    <div class="card border-0 table-glass p-3">
+        <form action="{{ url_for('view_medicines') }}" method="GET" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Search by name or manufacturer..."
+                    value="{{ search_query }}">
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Qty</th>
+                        <th>Expiry</th>
+                        <th>Price (Sale)</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in medicines %}
+                    <tr
+                        class="{% if med.quantity <= med.low_stock_threshold %}low-stock{% elif med.expiry_date and med.expiry_date <= soon_str %}expiring-soon{% endif %}">
+                        <td>{{ med.id }}</td>
+                        <td class="fw-bold">{{ med.name }}</td>
+                        <td>{{ med.category }}</td>
+                        <td>{{ med.quantity }}</td>
+                        <td>{{ med.expiry_date }}</td>
+                        <td>₹{{ "{:,.2f}".format(med.selling_price) }}</td>
+                        <td>
+                            {% if med.quantity <= med.low_stock_threshold %} <span class="badge bg-danger">Low
+                                Stock</span>
+                                {% elif med.expiry_date and med.expiry_date <= soon_str %} <span
+                                    class="badge bg-warning text-dark">Expiring Soon</span>
+                                    {% else %}
+                                    <span class="badge bg-success">In Stock</span>
+                                    {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('edit_medicine', id=med.id) }}"
+                                    class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form action="{{ url_for('delete_medicine', id=med.id) }}" method="POST"
+                                    class="d-inline" onsubmit="return confirm('Delete this medicine?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i
+                                            class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

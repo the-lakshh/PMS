@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmaxion - Pharmacy Management</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+</head>
+
+<body>
+    {% if session.get('user_id') %}
+    <!-- Bootstrap Header -->
+    <header class="main-header px-3 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-link link-dark d-lg-none me-2" id="sidebarToggle">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+            <i class="bi bi-capsule-pill text-primary fs-3 me-2"></i>
+            <span class="fs-4 fw-bold d-none d-sm-inline">Pharmaxion</span>
+        </div>
+
+        <div class="d-flex align-items-center">
+            <span class="text-muted d-none d-md-inline me-3 small">Welcome, <strong>{{ session.username
+                    }}</strong></span>
+            <div class="dropdown">
+                <button class="btn btn-light border-0 rounded-circle" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-fill"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i
+                                class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <nav class="sidebar flex-column d-flex" id="sidebar">
+            <div class="py-3 flex-grow-1">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                            href="{{ url_for('dashboard') }}">
+                            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'medicine' in request.endpoint %}active{% endif %}"
+                            href="{{ url_for('view_medicines') }}">
+                            <i class="bi bi-capsule-pill"></i> Medicines
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'billing' %}active{% endif %}"
+                            href="{{ url_for('billing') }}">
+                            <i class="bi bi-receipt-cutoff"></i> Billing
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'employees' %}active{% endif %}"
+                            href="{{ url_for('employees') }}">
+                            <i class="bi bi-people-fill"></i> Employees
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'sales_report' %}active{% endif %}"
+                            href="{{ url_for('sales_report') }}">
+                            <i class="bi bi-file-earmark-bar-graph-fill"></i> Sales Report
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Sidebar Settings Footer -->
+            <div class="sidebar-settings">
+                <p class="small text-muted text-uppercase fw-bold mb-2" style="font-size: 0.7rem;">Settings</p>
+                <div class="theme-switch mb-3">
+                    <button id="btnLight"><i class="bi bi-sun-fill me-1"></i> Light</button>
+                    <button id="btnDark"><i class="bi bi-moon-stars-fill me-1"></i> Dark</button>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm w-100">
+                    <i class="bi bi-power me-1"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper flex-grow-1 px-4 py-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    {% block login_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Theme Toggle
+        const html = document.documentElement;
+        const btnLight = document.getElementById('btnLight');
+        const btnDark = document.getElementById('btnDark');
+        const sidebar = document.getElementById('sidebar');
+        const toggle = document.getElementById('sidebarToggle');
+
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            btnLight.classList.toggle('active', theme === 'light');
+            btnDark.classList.toggle('active', theme === 'dark');
+        }
+
+        if (btnLight && btnDark) {
+            btnLight.onclick = () => setTheme('light');
+            btnDark.onclick = () => setTheme('dark');
+            setTheme(localStorage.getItem('theme') || 'light');
+        }
+
+        if (toggle) {
+            toggle.onclick = () => sidebar.classList.toggle('show');
+        }
+    </script>
+</body>
+
+</html>

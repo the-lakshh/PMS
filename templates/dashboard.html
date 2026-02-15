@@ -1,0 +1,102 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h1 class="h2 fw-bold">Management Dashboard</h1>
+        <p class="text-muted">Overview of your pharmacy's current status and quick actions.</p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-5 g-4 dashboard-analytics">
+        <div class="col">
+            <div class="card h-100 bg-primary text-white border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase small mb-1 opacity-75">Inventory</p>
+                            <h3 class="fw-bold mb-0">{{ total_medicines }}</h3>
+                        </div>
+                        <i class="bi bi-box-seam fs-2"></i>
+                    </div>
+                    <p class="small mb-0 mt-3">Total Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 bg-danger text-white border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase small mb-1 opacity-75">Alerts</p>
+                            <h3 class="fw-bold mb-0">{{ low_stock }}</h3>
+                        </div>
+                        <i class="bi bi-exclamation-octagon fs-2"></i>
+                    </div>
+                    <p class="small mb-0 mt-3">Low Stock Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 bg-warning text-dark border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase small mb-1 opacity-75">Expiry</p>
+                            <h3 class="fw-bold mb-0">{{ expiring_soon }}</h3>
+                        </div>
+                        <i class="bi bi-clock-history fs-2"></i>
+                    </div>
+                    <p class="small mb-0 mt-3">Next 30 Days</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 bg-success text-white border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase small mb-1 opacity-75">Revenue</p>
+                            <h3 class="fw-bold mb-0">₹{{ "{:,.0f}".format(today_sales) }}</h3>
+                        </div>
+                        <i class="bi bi-currency-rupee fs-2"></i>
+                    </div>
+                    <p class="small mb-0 mt-3">Today's Sales</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 bg-dark text-white border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase small mb-1 opacity-75 text-success">Profit</p>
+                            <h3 class="fw-bold mb-0 text-success">₹{{ "{:,.0f}".format(today_profit or 0) }}</h3>
+                        </div>
+                        <i class="bi bi-graph-up-arrow fs-2 text-success"></i>
+                    </div>
+                    <p class="small mb-0 mt-3">Today's Profit</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card table-glass p-4 border-0">
+                <h4 class="fw-bold mb-4">Quick Actions</h4>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('add_medicine') }}" class="btn btn-primary py-3 px-4 flex-grow-1">
+                        <i class="bi bi-plus-circle me-2"></i> Add Medicine
+                    </a>
+                    <a href="{{ url_for('employees') }}" class="btn btn-secondary py-3 px-4 flex-grow-1">
+                        <i class="bi bi-person-plus me-2"></i> Add Employee
+                    </a>
+                    <a href="{{ url_for('billing') }}" class="btn btn-success py-3 px-4 flex-grow-1">
+                        <i class="bi bi-receipt me-2"></i> New Bill
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
